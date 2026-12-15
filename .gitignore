@@ -1,0 +1,36 @@
+# Editor and operating-system files
+.DS_Store
+.idea/
+.vscode/
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# DVA test-run output
+/out/
+/traces/
+/.auth/
+
+# Local or sensitive test configuration
+.env
+.env.*
+
+# Certificates and browser/network captures
+/certs/*
+*.pem
+*.key
+*.cer
+*.crt
+*.p12
+*.pfx
+*.har
+!/certs/*.example.*
+/config/local.env

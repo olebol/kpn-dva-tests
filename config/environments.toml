@@ -1,0 +1,19 @@
+# Public, non-secret facts per DVA environment. Local secrets go in config/local.env.
+
+[o]
+api_origin = "https://dva-o.healthexchange.nl"
+login_origin = "https://dva-login-o.healthexchange.nl"
+client_id = "dva-preprod.healthexchange.nl"
+redirect_uri = "https://dva-preprod.healthexchange.nl"
+
+[t]
+api_origin = "https://dva-t.healthexchange.nl"
+login_origin = "https://dva-login-t.healthexchange.nl"
+client_id = "medmij.deenigeechtepgo.nl"
+redirect_uri = "https://medmij.deenigeechtepgo.nl"
+
+[a]
+api_origin = "https://dva-a.healthexchange.nl"
+login_origin = "https://dva-login-a.healthexchange.nl"
+client_id = "medmij.deenigeechtepgo.nl"
+redirect_uri = "https://medmij.deenigeechtepgo.nl"

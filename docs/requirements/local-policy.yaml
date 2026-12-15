@@ -1,0 +1,21 @@
+# KPN DVA rules that MedMij 2.6.1 does not require. Cases here (LOC-*) are not MedMij evidence.
+# status: proposed until the owner decides, then decided.
+
+policies:
+  - policy_id: loc.auth.correlation-id
+    title: Reject malformed correlation IDs in authorization requests
+    status: proposed
+    rationale: >-
+      MedMij requires the OAuth Client to send UUIDs (core.authint.208). It does not require the Authorization Server
+      to reject other values.
+    case_ids:
+      - LOC-AUTH-001
+
+  - policy_id: loc.auth.login-origin-token
+    title: Login origin answers 404 on token paths
+    status: proposed
+    rationale: >-
+      Token issuance belongs on the mTLS API origin. Not routing token paths on the login origin is a KPN routing
+      choice; the owner decision is open.
+    case_ids:
+      - LOC-AUTH-002

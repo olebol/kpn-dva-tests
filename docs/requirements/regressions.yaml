@@ -1,0 +1,13 @@
+# Defects with a regression test. Never record tokens, codes, BSNs, SAML content or patient data.
+#
+# - ticket: DVA-123                    # required
+#   found: "2026-12-07"
+#   environment: o
+#   release: <image tag or commit>
+#   symptom: <one line>                # required
+#   cause: <root cause, if known>
+#   fixed_in: <release; omit while open>
+#   case_ids: [REG-AUTH-001]           # required; may also reference AUTH and LOC cases
+#   related_requirements: []           # only RTM rows that list one of these cases as evidence
+
+regressions: []

@@ -1,0 +1,466 @@
+schema_version: 1
+standard:
+  name: MedMij Afsprakenstelsel
+  version: "2.6.1"
+  catalog_url: https://afsprakenstelsel.medmij.nl/
+  release_index_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/changelogs-versie-2-6
+  changelog_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/changelog-versie-2-6-1
+  published_at: "2026-11-10"
+  reviewed_at: "2026-12-02"
+review_status: reviewed
+review_scope: authorization-server responsibilities for MedMij 2.6.1
+
+requirements:
+  - requirement_id: core.authint.200
+    title: Authorization request parameters
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/authorization-interface#core.authint.200
+    role: OAuth Client
+    applicability: not_applicable
+    rationale: The DVA under test acts as Authorization Server, not OAuth Client.
+    evidence:
+      kind: not_applicable
+      decision: Client-side request construction is owned by the PGO test client.
+
+  - requirement_id: core.authint.201
+    title: Use GET for authorization requests
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/authorization-interface#core.authint.201
+    role: OAuth Client
+    applicability: not_applicable
+    rationale: The DVA under test acts as Authorization Server, not OAuth Client.
+    evidence:
+      kind: not_applicable
+      decision: The test harness sends GET requests but this is a client responsibility.
+
+  - requirement_id: core.authint.202
+    title: Validate client_id and redirect_uri
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/authorization-interface#core.authint.202
+    role: Authorization Server
+    applicability: applicable
+    rationale: The server must validate both values against the OAuth Client List.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-AUTH-001
+        - AUTH-AUTH-002
+        - AUTH-AUTH-005
+
+  - requirement_id: core.authint.203
+    title: Validate provider and dataservice authorization
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/authorization-interface#core.authint.203
+    role: Authorization Server
+    applicability: applicable
+    rationale: Requested Verzamelen or Delen combinations must agree with the published lists.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-AUTH-006
+        - AUTH-AUTH-007
+      remaining: Accepted provider and dataservice combinations are only exercised for the configured scope; a full comparison with the published lists is not automated.
+
+  - requirement_id: core.authint.204
+    title: Authenticate the person before authorization
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/authorization-interface#core.authint.204
+    role: Authorization Server
+    applicability: applicable
+    rationale: MMAUTH must delegate authentication before requesting consent.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-001
+
+  - requirement_id: core.authint.205
+    title: Request consent only after successful authentication
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/authorization-interface#core.authint.205
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: The consent or confirmation declaration follows successful person authentication.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-001
+
+  - requirement_id: core.authint.206
+    title: Bind authorization code to redirect_uri
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/authorization-interface#core.authint.206
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: The issued code and redirect URI must be administered together.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-004
+
+  - requirement_id: core.authint.207
+    title: Handle authorization interface exceptions
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/authorization-interface#core.authint.207
+    role: Authorization Server
+    applicability: applicable
+    rationale: >-
+      Invalid client or redirect data must show an error without redirecting (1a); other invalid requests return an
+      OAuth error to the registered redirect_uri (1b). Rejecting malformed correlation IDs is local policy, not MedMij
+      evidence.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-AUTH-001
+        - AUTH-AUTH-002
+        - AUTH-AUTH-003
+        - AUTH-AUTH-005
+        - AUTH-FLOW-002
+        - AUTH-AUTH-006
+        - AUTH-AUTH-007
+
+  - requirement_id: core.authint.208
+    title: Add MedMij request correlation parameters
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/authorization-interface#core.authint.208
+    role: OAuth Client
+    applicability: not_applicable
+    rationale: The DVA under test acts as Authorization Server, not OAuth Client.
+    evidence:
+      kind: not_applicable
+      decision: The PGO must add these parameters; the DVA validates them as a separate implementation concern.
+
+  - requirement_id: core.tknint.200
+    title: Authorization-code token request parameters
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/token-interface#core.tknint.200
+    role: OAuth Client
+    applicability: not_applicable
+    rationale: The DVA under test acts as Authorization Server, not OAuth Client.
+    evidence:
+      kind: not_applicable
+      decision: The test harness constructs the request; request construction itself is not DVA evidence.
+
+  - requirement_id: core.tknint.201
+    title: Access token response
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/token-interface#core.tknint.201
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: The token response shape, Bearer type, lifetime, optional refresh token, and scope are server-owned.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-003
+
+  - requirement_id: core.tknint.202
+    title: Verify state before redeeming an authorization code
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/token-interface#core.tknint.202
+    role: OAuth Client
+    applicability: not_applicable
+    rationale: State verification before code redemption is an OAuth Client responsibility.
+    evidence:
+      kind: not_applicable
+      decision: The PGO client must perform this check.
+
+  - requirement_id: core.tknint.203
+    title: Redeem each authorization code at most once
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/token-interface#core.tknint.203
+    role: OAuth Client
+    applicability: not_applicable
+    rationale: Client single-use behavior is separate from the server-side refusal required by core.tknint.204.
+    evidence:
+      kind: not_applicable
+      decision: Server-side replay refusal is covered by core.tknint.204.
+
+  - requirement_id: core.tknint.204
+    title: Invalidate used authorization codes
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/token-interface#core.tknint.204
+    role: Authorization Server
+    applicability: applicable
+    rationale: Reusing an issued authorization code must be refused.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-005
+
+  - requirement_id: core.tknint.205
+    title: Require exact redirect_uri when redeeming a code
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/token-interface#core.tknint.205
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: The token endpoint must reject missing or changed redirect_uri for code grants.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-004
+
+  - requirement_id: core.tknint.206
+    title: Token and refresh response availability
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/token-interface#core.tknint.206
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: Responses must be available within ten seconds and the old refresh token rotated on refresh.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-006
+        - AUTH-FLOW-007
+      remaining: The 99.5% availability target needs monitoring evidence, not a single test run.
+
+  - requirement_id: core.tknint.207
+    title: Handle token request exceptions
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/token-interface#core.tknint.207
+    role: Authorization Server
+    applicability: applicable
+    rationale: Rejected token requests must return the applicable OAuth 2.0 error.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-TOKEN-001
+        - AUTH-TOKEN-002
+
+  - requirement_id: core.tknint.208
+    title: Add MedMij token correlation headers
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/token-interface#core.tknint.208
+    role: OAuth Client
+    applicability: not_applicable
+    rationale: The DVA under test acts as Authorization Server, not OAuth Client.
+    evidence:
+      kind: not_applicable
+      decision: The PGO must send these headers; related server-side logging is a separate evidence item.
+
+  - requirement_id: core.tknint.209
+    title: Refresh token request parameters
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/token-interface#core.tknint.209
+    role: OAuth Client
+    applicability: not_applicable
+    rationale: The DVA under test acts as Authorization Server, not OAuth Client.
+    evidence:
+      kind: not_applicable
+      decision: The test harness constructs refresh requests according to this client responsibility.
+
+  - requirement_id: core.tknint.210
+    title: Calculate access-token scope
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/token-interface#core.tknint.210
+    role: Authorization Server
+    applicability: applicable
+    rationale: Access-token scope must reflect qualification, publication, matching endpoints, function, and availability.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-007
+      remaining: Only scope shape is checked; comparing the scope with OCL, Aanbiederslijst, endpoints and availability needs reference data.
+
+  - requirement_id: core.autorisatie.100
+    title: Verify explicit consent for Verzamelen
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.100
+    role: Dienstverlener aanbieder
+    applicability: applicable
+    rationale: The DVA must distinguish session consent from long-lived consent.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-006
+      remaining: Retained consent state in MMAUTH is not inspected.
+
+  - requirement_id: core.autorisatie.101
+    title: Verify confirmation for Delen
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.101
+    role: Dienstverlener aanbieder
+    applicability: applicable
+    rationale: Delen requires explicit confirmation for the current flow.
+    evidence:
+      kind: manual
+      procedure: Exercise an approved Delen dataservice and verify that no persistent consent is inferred from confirmation.
+
+  - requirement_id: core.autorisatie.200
+    title: Use OAuth 2.0
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.200
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: The DVA authorization flow is based on OAuth 2.0.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-003
+        - AUTH-FLOW-007
+
+  - requirement_id: core.autorisatie.201
+    title: Use only the authorization-code grant
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.201
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: Other OAuth grant types are excluded by MedMij.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-TOKEN-001
+
+  - requirement_id: core.autorisatie.202
+    title: Exchange Bearer tokens
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.202
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: The token endpoint must issue Bearer tokens.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-003
+
+  - requirement_id: core.autorisatie.203
+    title: Generate tokens with the required scope cardinality
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.203
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: Code and refresh scopes are singular; Verzamelen access-token scope can contain multiple dataservices.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-007
+      remaining: Scope of a refreshed access token is not compared separately.
+
+  - requirement_id: core.autorisatie.204
+    title: Set authorization-code and access-token lifetime to 900 seconds
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.204
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: The MedMij lifetime is exactly fifteen minutes.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-003
+
+  - requirement_id: core.autorisatie.205
+    title: Use cryptographically secure unpredictable tokens
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.205
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: Guess probability must not exceed 2^-128 and the RNG must be cryptographically secure.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-007
+      remaining: Length and alphabet give an upper bound only; a code review must confirm a cryptographically secure RNG.
+
+  - requirement_id: core.autorisatie.206
+    title: Limit information allowed in tokens
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.206
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: Token contents are restricted to the MedMij allow-list.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-007
+
+  - requirement_id: core.autorisatie.207
+    title: Exclude non-allow-listed token content
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.207
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: No other token content is permitted, encrypted or not.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-007
+      remaining: Opaque tokens cannot be inspected; their server-side content needs a source review.
+
+  - requirement_id: core.autorisatie.208
+    title: Keep valid token values unique
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.208
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: Two identical valid authorization codes, access tokens, or refresh tokens may never circulate.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-006
+
+  - requirement_id: core.autorisatie.209
+    title: Bind token issuance to client and certificate controls
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.209
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: Token issuance requires client and code/refresh binding plus applicable whitelist checks.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-004
+        - AUTH-FLOW-006
+      remaining: Matching the client certificate CN/SAN against the OCL needs a second registered test certificate.
+
+  - requirement_id: core.autorisatie.210
+    title: Use confidential OAuth clients
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.210
+    role: OAuth Client
+    applicability: not_applicable
+    rationale: Client type is a PGO responsibility, although the Authorization Server configuration should accept the approved registrations.
+    evidence:
+      kind: not_applicable
+      decision: Verify client classification in PGO/OCL qualification evidence, not in the DVA black-box suite.
+
+  - requirement_id: core.autorisatie.211
+    title: Set refresh-token lifetime to six months
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.autorisatie.211
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: Refresh tokens issued for long-lived consent remain valid for six months.
+    evidence:
+      kind: manual
+      procedure: Inspect controlled refresh-token expiry configuration and records without retaining or printing token values.
+
+  - requirement_id: core.beveiliging.200
+    title: Protect MedMij traffic with TLS
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.beveiliging.200
+    role: Authorization Server
+    applicability: applicable
+    rationale: Authorization-server traffic must use TLS encryption and server authentication.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-TLS-001
+
+  - requirement_id: core.beveiliging.201
+    title: Authenticate OAuth peers with PKI
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.beveiliging.201
+    role: OAuth Client and OAuth Authorization Server
+    applicability: applicable
+    rationale: Backchannel OAuth traffic uses PKI certificates to authenticate both servers.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-TLS-002
+        - AUTH-TLS-003
+
+  - requirement_id: core.beveiliging.202
+    title: Apply OAuth-client security measures
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.beveiliging.202
+    role: OAuth Client
+    applicability: not_applicable
+    rationale: This suite validates the DVA Authorization Server, not PGO client-side security.
+    evidence:
+      kind: not_applicable
+      decision: Cover in a separate PGO test scope.
+
+  - requirement_id: core.beveiliging.203
+    title: Apply additional OAuth-client security measures
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.beveiliging.203
+    role: OAuth Client
+    applicability: not_applicable
+    rationale: This suite validates the DVA Authorization Server, not PGO client-side security.
+    evidence:
+      kind: not_applicable
+      decision: Cover clickjacking, credential storage and refresh rotation in the PGO scope.
+
+  - requirement_id: core.beveiliging.204
+    title: Apply authorization-server security measures
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.beveiliging.204
+    role: OAuth Authorization Server
+    applicability: applicable
+    rationale: The server must enforce the adopted RFC 6819 authorization-server controls.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-TLS-003
+        - AUTH-TLS-004
+
+  - requirement_id: core.beveiliging.205
+    title: Apply Bearer-token security measures
+    source_url: https://afsprakenstelsel.medmij.nl/asverplicht/mmverplicht/verantwoordelijkheden-core#core.beveiliging.205
+    role: OAuth Client, Authorization Server and Resource Server
+    applicability: applicable
+    rationale: RFC 6750 section 5.3 bearer-token protections apply to the DVA Authorization Server.
+    evidence:
+      kind: automated
+      case_ids:
+        - AUTH-FLOW-007
+      remaining: Absence of tokens in MMAUTH logs needs a log review.

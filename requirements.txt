@@ -1,0 +1,5 @@
+pytest==9.2.0
+pytest-playwright==0.7.2
+playwright==1.65.2
+requests==2.33.1
+PyYAML==6.0.2
