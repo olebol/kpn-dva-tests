@@ -12,7 +12,6 @@ from playwright.sync_api import Page, Route
 
 from helpers.config import BROWSER_TIMEOUT, Environment, required_env
 
-SCOPE = "mock"
 CONSENT_PATH = "/2.1.1/medmij/toestemmingsverklaring.csp"
 DIGID_READY_TIMEOUT_MS = 10_000
 
@@ -28,7 +27,7 @@ def authorization_parameters(environment: Environment) -> dict[str, str]:
         "response_type": "code",
         "client_id": environment.client_id,
         "redirect_uri": environment.redirect_uri,
-        "scope": SCOPE,
+        "scope": environment.scope,
         "state": "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(128)),
         "X-Correlation-ID": str(uuid4()),
         "MedMij-Request-ID": str(uuid4()),
@@ -88,7 +87,8 @@ def _start(page: Page, environment: Environment) -> tuple[dict[str, str], dict[s
 
     page.context.route(f"{environment.login_origin}/**", capture_redirect)
     page.context.route(f"{redirect_uri}/**", lambda route: record(route, route.request.url))
-    page.goto(f"{environment.authorize_url}?{urlencode(parameters)}", wait_until="domcontentloaded")
+    authorization_url = f"{environment.authorize_url}?{urlencode(parameters)}"
+    page.goto(authorization_url, wait_until="domcontentloaded")
     _fail_on_technical_page(page)
 
     return parameters, callback
@@ -153,3 +153,5 @@ def _safe_url(url: str) -> str:
     parsed = urlparse(url)
 
     return f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
+
+

@@ -67,11 +67,6 @@ Each run writes `out/junit.xml` and screenshots of failed browser tests to
 `out/playwright/`. A skipped qualification test counts
 as failed.
 
-Playwright tracing and video are off because they capture DigiD credentials,
-SAML artifacts, codes and tokens. Enable them only locally while debugging
-(`--tracing=retain-on-failure`) and delete the output afterwards. Add JSON or
-Jira reporting only when a consumer needs it.
-
 ## Open work
 
 - Re-baseline the RTM on MedMij 2.6.2, released 2026-12-08.

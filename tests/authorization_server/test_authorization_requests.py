@@ -3,7 +3,6 @@ from urllib.parse import parse_qs, urlparse
 import requests
 
 from helpers.authorization import (
-    SCOPE,
     UNREGISTERED_CLIENT_ID,
     UNTRUSTED_REDIRECT_URI,
     authorization_parameters,
@@ -68,7 +67,7 @@ def test_unknown_provider_scope_is_returned_to_client_as_error(
 
 @case_id("AUTH-AUTH-007")
 def test_multiple_scopes_are_returned_to_client_as_error(http_session: requests.Session, environment: Environment):
-    response = _authorize(http_session, environment, scope=f"{SCOPE} {UNKNOWN_PROVIDER_SCOPE}")
+    response = _authorize(http_session, environment, scope=f"{environment.scope} {UNKNOWN_PROVIDER_SCOPE}")
 
     _assert_error_redirect_to_client(response, environment, SCOPE_ERRORS)
 

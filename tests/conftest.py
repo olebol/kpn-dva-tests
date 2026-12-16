@@ -75,6 +75,6 @@ def mtls_session(environment: Environment) -> Iterator[requests.Session]:
         yield session
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def token_client(mtls_session: requests.Session, environment: Environment) -> TokenClient:
     return TokenClient(mtls_session, environment)

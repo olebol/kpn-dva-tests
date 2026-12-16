@@ -8,10 +8,10 @@ import pytest
 
 CONFIG_PATH = Path(__file__).parents[2] / "config" / "environments.toml"
 LOCAL_ENV_PATH = CONFIG_PATH.with_name("local.env")
-KEYS = ("api_origin", "login_origin", "client_id", "redirect_uri")
+KEYS = ("api_origin", "login_origin", "client_id", "redirect_uri", "scope")
 
-AUTHORIZE_PATH = "/api/authorize"
-TOKEN_PATH = "/api/token"
+AUTHORIZE_PATH = "/2.0.0/oauth2/authorize"
+TOKEN_PATH = "/2.0.0/oauth2/token"
 TIMEOUT = (10, 5)
 BROWSER_TIMEOUT = 5
 
@@ -23,6 +23,7 @@ class Environment:
     login_origin: str
     client_id: str
     redirect_uri: str
+    scope: str
     ca_bundle: str | None
 
     @property
@@ -49,6 +50,7 @@ def load_environment(code: str) -> Environment:
         login_origin=(os.getenv("LOGIN_BASE_URL") or str(values["login_origin"])).rstrip("/"),
         client_id=str(values["client_id"]),
         redirect_uri=str(values["redirect_uri"]),
+        scope=str(values["scope"]),
         ca_bundle=os.getenv("CA_BUNDLE") or None,
     )
 

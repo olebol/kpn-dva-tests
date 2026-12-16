@@ -28,11 +28,14 @@ def test_one_time_consent_exchanges_code_for_bearer_token(
     code, correlation_id = complete_authorization(page, environment, profile="1")
 
     response = token_client.redeem(code, correlation_id)
+    assert response.status_code == 200, (
+        f"Token exchange returned HTTP {response.status_code} "
+        f"(Content-Type: {response.headers.get('Content-Type', 'unknown')})"
+    )
     tokens = response.json()
     fields = set(tokens)
 
     # Assert on field names only: pytest prints the container of a failed membership check.
-    assert response.status_code == 200
     assert tokens.get("token_type") == "Bearer"
     assert tokens.get("expires_in") == 900
     assert "access_token" in fields

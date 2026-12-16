@@ -39,6 +39,8 @@ pytest --env <o|t|a> [selection]
 | `-m regression` | cases listed in [`regressions.yaml`](docs/requirements/regressions.yaml) |
 
 - There is no default environment.
+- `config/environments.toml` defines each environment's API/login origins,
+  client ID, redirect URI, and authorization scope.
 - HTTP connections time out after 10 seconds, reads after 5 seconds, and browser
   actions and navigation after 5 seconds. The DigiD choice and assurance-level
   selection each have a 10-second readiness limit. Slow environments may fail
